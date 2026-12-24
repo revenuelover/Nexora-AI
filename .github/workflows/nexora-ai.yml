@@ -1,119 +1,215 @@
-name: Nexora AI — Publish overview
+name: Nexora AI — Product Overview
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['.github/workflows/nexora-ai.yml']
+    branches:
+      - main
+    paths:
+      - '.github/workflows/nexora-ai.yml'
 
 permissions:
   contents: write
 
-concurrency:
-  group: nexora-readme
-  cancel-in-progress: false
-
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
 
-      - name: Build and publish documentation
+      - name: Generate Nexora AI README
         shell: bash
         run: |
-          set -euo pipefail
-          tmp=$(mktemp -d)
-          trap 'rm -rf "$tmp"' EXIT
-          cat > "$tmp/README.md" <<'MARKDOWN'
-          ![Nexora AI — Crypto futures trading for Windows · Free beta · Closed source](./overview.svg)
+          cat > README.md <<'EOF'
+          <div align="center">
 
-          <p align="center">
-            <a href="#trade-notes">Trade notes</a> ·
-            <a href="#trading-styles">Trading styles</a> ·
-            <a href="#position-monitor">Position monitor</a>
-          </p>
+          # ⚡ Nexora AI
 
-          Nexora AI automates crypto futures trades. You choose a budget and a trading style. The app selects entries, places exit orders and explains the signals behind each position.
+          ### Automate your trades. Understand every decision.
 
-          ## Trade notes
+          **AI-powered cryptocurrency futures trading for Windows**
 
-          **Why did the bot open this position?** Open a trade note to review the market signals and the exit plan together.
+          ![Platform](https://img.shields.io/badge/PLATFORM-WINDOWS-5865F2?style=for-the-badge)
+          ![Status](https://img.shields.io/badge/STATUS-BETA-9366FF?style=for-the-badge)
+          ![Price](https://img.shields.io/badge/ACCESS-FREE-23C483?style=for-the-badge)
 
-          | What to check | What the note shows |
-          | --- | --- |
-          | Technical analysis | Price levels and indicators that influenced the entry |
-          | Fundamental analysis | Market news or events considered at entry |
-          | Exit plan | Entry price, stop-loss and take-profit levels |
+          **[Explore Nexora AI](https://ai-nexora.top/) · [View Trading Terminal](https://ai-nexora.top/#screens) · [Compare Strategies](https://ai-nexora.top/#styles)**
 
-          ## Trading styles
+          </div>
 
-          | Style | Entry criteria | Leverage and risk |
-          | --- | --- | --- |
-          | 🟢 **Light** | Most selective | Lower relative risk, still subject to losses |
-          | 🟡 **Medium** | Allows more setups | Can use higher leverage than Light |
-          | 🔴 **Max** | Most aggressive | Uses 10× leverage or higher, with greater liquidation risk |
+          ---
 
-          ## Position monitor
+          ## 🧠 Meet your AI trading assistant
 
-          Review the contract, direction, position size, entry price and current mark price. Unrealized PnL changes while a position remains open.
+          Watching charts all day is exhausting.
+          Making decisions under pressure is even harder.
 
-          > [!WARNING]
-          > Leveraged futures can lead to rapid losses. Stop-loss orders may execute at a worse price than expected and cannot guarantee protection against liquidation.
+          Nexora AI brings market analysis, automated execution
+          and position management into one Windows application.
 
-          ## About this repository
+          Choose your budget. Define your trading style.
+          Understand the reasoning behind every position.
 
-          This repository contains product documentation only. The application code, trading algorithms and model weights remain private. The Windows app includes a user guide.
-          MARKDOWN
-          cat > "$tmp/overview.svg" <<'BANNER'
-          <svg xmlns="http://www.w3.org/2000/svg" width="900" height="234" viewBox="0 0 900 234">
-          <defs>
-          <radialGradient id="glow" cy="0%" r="85%"><stop stop-color="#37296b"/><stop offset="1" stop-color="#0c0d17"/></radialGradient>
-          <linearGradient id="a" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#8567ff"/></linearGradient>
-          <g id="wave" fill="none" stroke="#a699ff" opacity=".35"><path d="M-10 59 Q80 211 198 124 T400 147"/><path d="M-10 69 Q80 201 198 126 T400 157"/><path d="M-10 79 Q80 191 198 128 T400 167"/></g>
-          <linearGradient id="veil"><stop stop-color="#100e24" stop-opacity="0"/><stop offset=".32" stop-color="#100e24"/><stop offset=".68" stop-color="#100e24"/><stop offset="1" stop-color="#100e24" stop-opacity="0"/></linearGradient>
-          </defs>
-          <rect width="900" height="234" rx="20" fill="url(#glow)"/>
-          <g id="left"><use href="#wave"/><use href="#wave" y="5"/><use href="#wave" y="10"/></g>
-          <use href="#left" transform="translate(900 0) scale(-1 1)"/>
-          <rect width="900" height="234" rx="20" fill="url(#veil)"/>
-          <path transform="translate(422 23) scale(1.4)" fill="url(#a)" d="M0 33 10 3h9l9 17 5-17h7L30 33h-8l-10-17-5 17z"/>
-          <g font-family="Arial, sans-serif" text-anchor="middle" fill="#fafaff">
-          <text x="450" y="122" font-size="46" font-weight="bold" letter-spacing="-2">Nexora AI</text>
-          <text x="450" y="153" fill="#cdc8e7" font-size="19">Crypto futures trading for Windows</text>
-          <g font-size="12" font-weight="bold" letter-spacing="1">
-          <rect x="266" y="178" width="104" height="29" rx="8" fill="#283359"/><text x="318" y="197" fill="#bfdaff">WINDOWS</text>
-          <rect x="378" y="178" width="106" height="29" rx="8" fill="#123d38"/><text x="431" y="197" fill="#86f2d2">FREE BETA</text>
-          <rect x="492" y="178" width="142" height="29" rx="8" fill="#342658"/><text x="563" y="197" fill="#daccff">CLOSED SOURCE</text>
-          </g></g></svg>
-          BANNER
-          cat "$tmp/README.md" >> "$GITHUB_STEP_SUMMARY"
+          ## ⚡ What makes Nexora different?
 
-          for f in README.md overview.svg; do
-            if [[ -L "$f" || ( -e "$f" && ! -f "$f" ) ]]; then
-              echo "::error::Unexpected path $f"
-              exit 1
-            fi
-            if [[ ! -e "$f" ]] || cmp -s "$tmp/$f" "$f"; then continue; fi
-            if [[ "$f" == README.md ]] && [[ "$(tr -d '[:space:]' < "$f")" =~ ^(#Nexora-AI)?$ ]]; then continue; fi
-            if [[ ! -L ".github/$f.sha256" && -f ".github/$f.sha256" && "$(sha256sum "$f")" == "$(cat ".github/$f.sha256")" ]]; then continue; fi
-            echo "::error::$f has custom content. Review it manually before replacing."
-            exit 1
-          done
-          for f in README.md overview.svg; do
-            test ! -L ".github/$f.sha256"
-            cp "$tmp/$f" "$f"
-            sha256sum "$f" > ".github/$f.sha256"
-            git add -- "$f" ".github/$f.sha256"
-          done
+          | Feature | What it does |
+          |:--------|:-------------|
+          | 🤖 Automated Trading | Identifies and executes trading opportunities |
+          | 📊 Technical Analysis | Evaluates indicators, price action and market trends |
+          | 🌍 Fundamental Analysis | Incorporates relevant market events |
+          | 🧠 AI Trade Notes | Explains why each position was opened |
+          | 🛡️ Risk Management | Places stop-loss and take-profit orders |
+          | 💰 Budget Allocation | Controls capital allocated to trading |
+          | 🎯 Emotion Controls | Helps enforce predefined trading rules |
+          | 📈 Position Monitor | Tracks open positions and unrealized PnL |
+          | 📚 Built-in Education | Learn how to configure the application |
+
+          ---
+
+          ## 🎯 Three strategies. One trading platform.
+
+          Choose a trading style that matches your risk tolerance.
+
+          | Strategy | Trading approach | Risk |
+          |:---------|:-----------------|:-----|
+          | 🟢 Light | Strict entry criteria | Lower |
+          | 🟡 Medium | More frequent opportunities | Moderate |
+          | 🔴 Max | Aggressive leverage of 10× or higher | High |
+
+          Leverage amplifies both profits and losses.
+          Stop-loss orders cannot guarantee protection against liquidation.
+
+          ---
+
+          ## 🔍 Inside an AI trading decision
+
+          **BTCUSDT — LONG — 3×**
+
+          Illustrative trade example.
+
+          | Parameter | Value |
+          |:----------|------:|
+          | Entry Price | 64,100 USDT |
+          | Stop Loss | 63,400 USDT |
+          | Take Profit | 66,200 USDT |
+
+          **Technical reasoning**
+
+          Bitcoin broke through resistance at 64,000 USDT.
+          Buyers defended that level during the subsequent retest.
+
+          **Fundamental reasoning**
+
+          Positive institutional flows supported the bullish
+          market scenario in this example.
+
+          Every trade note brings the entry, reasoning and
+          planned exit together in one place.
+
+          ---
+
+          ## 🌐 Supported Exchanges
+
+          | Exchange | Exchange |
+          |:---------|:---------|
+          | Binance | Bybit |
+          | OKX | Bitget |
+          | MEXC | KuCoin |
+          | Gate.io | Kraken |
+          | BingX | Coinbase |
+
+          ---
+
+          ## 💎 Windows Beta
+
+          - Free access during beta
+          - Three configurable trading styles
+          - Automated position management
+          - Integrated trading education
+          - Windows desktop application
+
+          **[Visit the official Nexora AI website](https://ai-nexora.top/)**
+
+          ---
+
+          ## ❓ F.A.Q.
+
+          <details>
+          <summary><b>Is Nexora AI free?</b></summary>
+
+          Yes. Nexora AI is available free of charge during beta.
+          Exchange fees may still apply.
+
+          </details>
+
+          <details>
+          <summary><b>Do I need trading experience?</b></summary>
+
+          The application includes a built-in guide.
+          Understanding futures trading and leverage is recommended.
+
+          </details>
+
+          <details>
+          <summary><b>Can I control my trading budget?</b></summary>
+
+          Yes. You can configure the capital allocated to trading.
+
+          </details>
+
+          <details>
+          <summary><b>Does Nexora explain its decisions?</b></summary>
+
+          Yes. AI trade notes provide technical and fundamental
+          reasoning behind individual positions.
+
+          </details>
+
+          <details>
+          <summary><b>Does Nexora guarantee profits?</b></summary>
+
+          No. Trading outcomes depend on market conditions
+          and involve the possibility of financial loss.
+
+          </details>
+
+          ---
+
+          ## 📬 Contact
+
+          | Department | Email |
+          |:-----------|:------|
+          | Technical Support | support@nexoratrade.ai |
+          | Partnerships | partners@nexoratrade.ai |
+
+          ---
+
+          <div align="center">
+
+          **NEXORA AI**
+
+          Intelligent automation for crypto futures trading.
+
+          © 2026 Nexora AI
+
+          </div>
+          EOF
+
+      - name: Generate workflow summary
+        run: cat README.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish README
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+
           if git diff --cached --quiet; then
-            echo "Overview already up to date."
+            echo "README is already up to date."
             exit 0
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update Nexora AI product documentation"
+
+          git commit -m "Update Nexora AI product overview"
           git push origin HEAD:main
