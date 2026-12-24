@@ -1,0 +1,80 @@
+name: Nexora AI — Intelligent Futures Trading
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  overview:
+    name: Nexora AI | Product Overview
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Present Nexora AI
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+
+          # ⚡ Nexora AI
+          ### Your strategy. Your risk limits. Automated execution.
+
+          **Windows • Free Beta • AI-Powered Trading**
+
+          Stop spending hours watching charts.
+          Let AI analyze market conditions, evaluate
+          trading opportunities and explain its decisions.
+
+          ---
+
+          ## 🧠 Intelligence behind every trade
+
+          - Automated technical analysis
+          - Fundamental market analysis
+          - Intelligent position selection
+          - Automatic stop-loss and take-profit placement
+          - Configurable budget allocation
+          - AI-generated trade explanations
+
+          ---
+
+          ## 🎯 Choose your trading style
+
+          | Strategy | Approach | Risk |
+          |----------|----------|------|
+          | 🟢 Light | Selective entries | Lower |
+          | 🟡 Medium | More frequent opportunities | Moderate |
+          | 🔴 Max | Aggressive leverage | High |
+
+          ---
+
+          ## 📊 Understand every position
+
+          See what the AI is trading, why it entered
+          and how each position is performing.
+
+          | Feature | Availability |
+          |---------|--------------|
+          | Live position monitoring | ✅ |
+          | Profit and loss tracking | ✅ |
+          | AI trade explanations | ✅ |
+          | Risk management | ✅ |
+          | Built-in education | ✅ |
+
+          ---
+
+          ## 💎 Free during beta
+
+          Explore automated futures trading with
+          configurable strategies and transparent
+          decision-making.
+
+          **No subscription fee during beta.**
+
+          ---
+
+          > Futures trading involves substantial financial risk.
+          > Leverage magnifies potential profits and losses.
+          > Stop-loss orders cannot guarantee protection
+          > against liquidation. Returns are not guaranteed.
+
+          EOF
