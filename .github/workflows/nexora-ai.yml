@@ -1,80 +1,48 @@
-name: Nexora AI — Intelligent Futures Trading
+          <svg xmlns="http://www.w3.org/2000/svg" width="900" height="234" viewBox="0 0 900 234">
+          <defs>
+          <radialGradient id="glow" cy="0%" r="85%"><stop stop-color="#37296b"/><stop offset="1" stop-color="#0c0d17"/></radialGradient>
+          <linearGradient id="a" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#8567ff"/></linearGradient>
+          <g id="wave" fill="none" stroke="#a699ff" opacity=".35"><path d="M-10 59 Q80 211 198 124 T400 147"/><path d="M-10 69 Q80 201 198 126 T400 157"/><path d="M-10 79 Q80 191 198 128 T400 167"/></g>
+          <linearGradient id="veil"><stop stop-color="#100e24" stop-opacity="0"/><stop offset=".32" stop-color="#100e24"/><stop offset=".68" stop-color="#100e24"/><stop offset="1" stop-color="#100e24" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="900" height="234" rx="20" fill="url(#glow)"/>
+          <g id="left"><use href="#wave"/><use href="#wave" y="5"/><use href="#wave" y="10"/></g>
+          <use href="#left" transform="translate(900 0) scale(-1 1)"/>
+          <rect width="900" height="234" rx="20" fill="url(#veil)"/>
+          <path transform="translate(422 23) scale(1.4)" fill="url(#a)" d="M0 33 10 3h9l9 17 5-17h7L30 33h-8l-10-17-5 17z"/>
+          <g font-family="Arial, sans-serif" text-anchor="middle" fill="#fafaff">
+          <text x="450" y="122" font-size="46" font-weight="bold" letter-spacing="-2">Nexora AI</text>
+          <text x="450" y="153" fill="#cdc8e7" font-size="19">Crypto futures trading for Windows</text>
+          <g font-size="12" font-weight="bold" letter-spacing="1">
+          <rect x="266" y="178" width="104" height="29" rx="8" fill="#283359"/><text x="318" y="197" fill="#bfdaff">WINDOWS</text>
+          <rect x="378" y="178" width="106" height="29" rx="8" fill="#123d38"/><text x="431" y="197" fill="#86f2d2">FREE BETA</text>
+          <rect x="492" y="178" width="142" height="29" rx="8" fill="#342658"/><text x="563" y="197" fill="#daccff">CLOSED SOURCE</text>
+          </g></g></svg>
+          BANNER
+          cat "$tmp/README.md" >> "$GITHUB_STEP_SUMMARY"
 
-on:
-  workflow_dispatch:
-
-permissions: {}
-
-jobs:
-  overview:
-    name: Nexora AI | Product Overview
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Present Nexora AI
-        run: |
-          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
-
-          # ⚡ Nexora AI
-          ### Your strategy. Your risk limits. Automated execution.
-
-          **Windows • Free Beta • AI-Powered Trading**
-
-          Stop spending hours watching charts.
-          Let AI analyze market conditions, evaluate
-          trading opportunities and explain its decisions.
-
-          ---
-
-          ## 🧠 Intelligence behind every trade
-
-          - Automated technical analysis
-          - Fundamental market analysis
-          - Intelligent position selection
-          - Automatic stop-loss and take-profit placement
-          - Configurable budget allocation
-          - AI-generated trade explanations
-
-          ---
-
-          ## 🎯 Choose your trading style
-
-          | Strategy | Approach | Risk |
-          |----------|----------|------|
-          | 🟢 Light | Selective entries | Lower |
-          | 🟡 Medium | More frequent opportunities | Moderate |
-          | 🔴 Max | Aggressive leverage | High |
-
-          ---
-
-          ## 📊 Understand every position
-
-          See what the AI is trading, why it entered
-          and how each position is performing.
-
-          | Feature | Availability |
-          |---------|--------------|
-          | Live position monitoring | ✅ |
-          | Profit and loss tracking | ✅ |
-          | AI trade explanations | ✅ |
-          | Risk management | ✅ |
-          | Built-in education | ✅ |
-
-          ---
-
-          ## 💎 Free during beta
-
-          Explore automated futures trading with
-          configurable strategies and transparent
-          decision-making.
-
-          **No subscription fee during beta.**
-
-          ---
-
-          > Futures trading involves substantial financial risk.
-          > Leverage magnifies potential profits and losses.
-          > Stop-loss orders cannot guarantee protection
-          > against liquidation. Returns are not guaranteed.
-
-          EOF
+          for f in README.md overview.svg; do
+            if [[ -L "$f" || ( -e "$f" && ! -f "$f" ) ]]; then
+              echo "::error::Unexpected path $f"
+              exit 1
+            fi
+            if [[ ! -e "$f" ]] || cmp -s "$tmp/$f" "$f"; then continue; fi
+            if [[ "$f" == README.md ]] && [[ "$(tr -d '[:space:]' < "$f")" =~ ^(#Nexora-AI)?$ ]]; then continue; fi
+            if [[ ! -L ".github/$f.sha256" && -f ".github/$f.sha256" && "$(sha256sum "$f")" == "$(cat ".github/$f.sha256")" ]]; then continue; fi
+            echo "::error::$f has custom content. Review it manually before replacing."
+            exit 1
+          done
+          for f in README.md overview.svg; do
+            test ! -L ".github/$f.sha256"
+            cp "$tmp/$f" "$f"
+            sha256sum "$f" > ".github/$f.sha256"
+            git add -- "$f" ".github/$f.sha256"
+          done
+          if git diff --cached --quiet; then
+            echo "Overview already up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update Nexora AI product documentation"
+          git push origin HEAD:main
