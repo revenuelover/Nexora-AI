@@ -1,215 +1,321 @@
-name: Nexora AI — Product Overview
-
+name: Publish trading guide
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/nexora-ai.yml'
-
+    branches: [main]
+    paths: ['.github/workflows/nexora-ai.yml']
 permissions:
   contents: write
-
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-
-      - name: Generate Nexora AI README
+      - name: Publish the initial documentation and calculator
         shell: bash
         run: |
-          cat > README.md <<'EOF'
-          <div align="center">
+          set -euo pipefail
+          for path in docs tools tests; do
+            if [[ -e "$path" || -L "$path" ]]; then echo "Existing guide files found. Skipping."; exit 0; fi
+          done
+          test ! -L README.md
+          grep -q 'Automate your trades. Understand every decision.' README.md
+          mkdir docs tools tests
+          cat > README.md <<'END_FILE'
+          # Crypto Futures Trading Bot Guide
 
-          # ⚡ Nexora AI
+          **Nexora AI for Windows** · Free during beta · Closed-source application
 
-          ### Automate your trades. Understand every decision.
+          Nexora AI automates crypto futures trading. You set a budget and choose a trading style. The bot selects entries, places stop-loss and take-profit orders and explains the signals behind each trade.
 
-          **AI-powered cryptocurrency futures trading for Windows**
+          [Product website](https://ai-nexora.top/) · [Terminal overview](https://ai-nexora.top/#screens) · [Position size calculator](#position-size-calculator) · [Backtesting checklist](docs/backtesting.md)
 
-          ![Platform](https://img.shields.io/badge/PLATFORM-WINDOWS-5865F2?style=for-the-badge)
-          ![Status](https://img.shields.io/badge/STATUS-BETA-9366FF?style=for-the-badge)
-          ![Price](https://img.shields.io/badge/ACCESS-FREE-23C483?style=for-the-badge)
+          ## How an AI trading bot explains a position
 
-          **[Explore Nexora AI](https://ai-nexora.top/) · [View Trading Terminal](https://ai-nexora.top/#screens) · [Compare Strategies](https://ai-nexora.top/#styles)**
+          **BTCUSDT · Long · 3× · Illustrative example**
 
-          </div>
+          Why open a long at 64,100 USDT? In this example, Bitcoin closed above 64,000 on the hourly chart and buyers defended the level on a retest. Three days of net inflows into spot Bitcoin ETFs supported the market view. The trade note pairs that reasoning with the planned exit.
 
-          ---
+          | Entry | Stop trigger | Target |
+          | ---: | ---: | ---: |
+          | 64,100 USDT | 63,400 USDT | 66,200 USDT |
 
-          ## 🧠 Meet your AI trading assistant
+          The terminal shows the contract, direction, entry, mark price and unrealized P&L. Review the original note alongside the live position to see whether the entry assumptions still hold.
 
-          Watching charts all day is exhausting.
-          Making decisions under pressure is even harder.
+          ## Trading styles and leverage
 
-          Nexora AI brings market analysis, automated execution
-          and position management into one Windows application.
+          | Mode | How entries differ | Exposure |
+          | --- | --- | --- |
+          | Light | Applies the strictest entry criteria | More selective trades can still lose money |
+          | Medium | Considers more setups | Can use more leverage than Light |
+          | Max | Takes the most aggressive approach | Uses 10× leverage or higher, increasing liquidation risk |
 
-          Choose your budget. Define your trading style.
-          Understand the reasoning behind every position.
+          A stop order can fill beyond its trigger. Liquidation can occur before the stop executes. [See how trigger prices differ](docs/stop-loss.md).
 
-          ## ⚡ What makes Nexora different?
+          ## Setting up the Windows beta
 
-          | Feature | What it does |
-          |:--------|:-------------|
-          | 🤖 Automated Trading | Identifies and executes trading opportunities |
-          | 📊 Technical Analysis | Evaluates indicators, price action and market trends |
-          | 🌍 Fundamental Analysis | Incorporates relevant market events |
-          | 🧠 AI Trade Notes | Explains why each position was opened |
-          | 🛡️ Risk Management | Places stop-loss and take-profit orders |
-          | 💰 Budget Allocation | Controls capital allocated to trading |
-          | 🎯 Emotion Controls | Helps enforce predefined trading rules |
-          | 📈 Position Monitor | Tracks open positions and unrealized PnL |
-          | 📚 Built-in Education | Learn how to configure the application |
+          Use the in-app guide to review exchange compatibility, allocate a budget and configure controls for impulsive decisions. Before enabling automation, check the leverage and exit settings for your selected mode. The [exchange list](https://ai-nexora.top/#exchanges) covers Binance, Bybit, OKX, Bitget, MEXC, KuCoin, Gate.io, Kraken, BingX and Coinbase.
 
-          ---
+          ## Position size calculator
 
-          ## 🎯 Three strategies. One trading platform.
+          **40 USDT modeled loss budget → 0.046 BTC → 39.73 USDT estimated loss**
 
-          Choose a trading style that matches your risk tolerance.
+          Use this standalone tool to check a hypothetical long or short position independently of the bot. The tool runs locally and does not place orders.
 
-          | Strategy | Trading approach | Risk |
-          |:---------|:-----------------|:-----|
-          | 🟢 Light | Strict entry criteria | Lower |
-          | 🟡 Medium | More frequent opportunities | Moderate |
-          | 🔴 Max | Aggressive leverage of 10× or higher | High |
+          [Open the calculator file](tools/position-size.html), use **Download raw file** and open the saved HTML in a browser. It works offline. No wallet, account, API key or software installation is required.
 
-          Leverage amplifies both profits and losses.
-          Stop-loss orders cannot guarantee protection against liquidation.
+          Enter the loss budget for one trade, entry, stop, target, fee rate and a possible adverse fill. The calculator rounds quantity down to the selected step. Try changing leverage while keeping every other field fixed.
 
-          ---
+          **Prefer to check by hand?** [Work through the formula](docs/position-sizing.md).
 
-          ## 🔍 Inside an AI trading decision
+          ### Reproduce the BTCUSDT example
 
-          **BTCUSDT — LONG — 3×**
+          | Input | Example | Effect |
+          | --- | ---: | --- |
+          | Entry | 64,100 | USDT per BTC |
+          | Stop trigger | 63,400 | The trigger is 700 below entry |
+          | Slippage | 100 | Modeled stop fill is 63,300 |
+          | Fee per fill | 0.05% | Both fills cost 63.70 per BTC in total |
+          | Loss budget | 40 USDT | Divide by 863.70 USDT of loss per BTC |
+          | Quantity step | 0.001 BTC | Round down to 0.046 BTC |
 
-          Illustrative trade example.
+          The modeled loss is **39.7302 USDT**. A single extra step would raise it to **40.5939 USDT**. Changing leverage alone changes the margin estimate while leaving that loss unchanged.
 
-          | Parameter | Value |
-          |:----------|------:|
-          | Entry Price | 64,100 USDT |
-          | Stop Loss | 63,400 USDT |
-          | Take Profit | 66,200 USDT |
+          ## What if the bot buys 0.05 BTC instead?
 
-          **Technical reasoning**
+          This separate scenario rounds the position up to 0.05 BTC, above the calculated size. The same stop fill now exceeds the 40 USDT budget. Each 100 USDT price move changes gross P&L by 5 USDT.
 
-          Bitcoin broke through resistance at 64,000 USDT.
-          Buyers defended that level during the subsequent retest.
+          | Exit scenario | Fill price | Gross P&L | After trading fees |
+          |:--|--:|--:|--:|
+          | Stop fills below its trigger | 63,300 | −40.00 | −43.19 |
+          | Stop fills at its trigger | 63,400 | −35.00 | −38.19 |
+          | Target fills | 66,200 | +105.00 | +101.74 |
 
-          **Fundamental reasoning**
+          All numbers are hypothetical, in USDT. The last column assumes a 0.05% fee on each fill and zero funding. These scenarios illustrate order mechanics, not historical bot performance.
 
-          Positive institutional flows supported the bullish
-          market scenario in this example.
+          ## Evaluate an automated trading strategy
 
-          Every trade note brings the entry, reasoning and
-          planned exit together in one place.
+          | Question | Guide |
+          | --- | --- |
+          | Why can two bots use the same stop and lose different amounts? | [Position sizing and fees](docs/position-sizing.md) |
+          | What changes between 3× and 10× leverage? | [Margin and exposure](docs/leverage.md) |
+          | Why can liquidation happen before a stop triggers? | [Stop-loss orders and mark price](docs/stop-loss.md) |
+          | Can a high win rate still lose money? | [Backtesting and drawdown](docs/backtesting.md) |
+          | What should I record for each trade? | [Example trade journal in CSV](tools/trade-journal.csv) |
 
-          ---
+          ## What to check in an AI trade note
 
-          ## 🌐 Supported Exchanges
+          A useful note records the evidence available **at the time of entry**, what would invalidate the trade and the planned exit. “Momentum looks strong” is impossible to audit. “Price closed above 64,000 on the hourly chart and held the level on a retest” gives you a timeframe and a level to check. Keep the original note when reviewing the outcome.
 
-          | Exchange | Exchange |
-          |:---------|:---------|
-          | Binance | Bybit |
-          | OKX | Bitget |
-          | MEXC | KuCoin |
-          | Gate.io | Kraken |
-          | BingX | Coinbase |
+          ## Verify the calculations
 
-          ---
+          Run `node --test tests/position-size.test.cjs` from the repository root with Node.js 22 or later. The [tests](tests/position-size.test.cjs) exercise the same function used in the HTML file, including long and short positions, fees, rounding and invalid inputs.
 
-          ## 💎 Windows Beta
+          ## Scope and authorship
 
-          - Free access during beta
-          - Three configurable trading styles
-          - Automated position management
-          - Integrated trading education
-          - Windows desktop application
+          This guide covers linear USDT contracts. Exchange rules vary. Leveraged trading can lead to rapid losses. The examples do not predict returns or calculate a liquidation price.
 
-          **[Visit the official Nexora AI website](https://ai-nexora.top/)**
+          Maintained by [@revenuelover](https://github.com/revenuelover), developer of Nexora AI. This repository publishes educational material and an offline calculator. The Windows application and its trading engine are distributed separately.
+          END_FILE
+          cat > docs/backtesting.md <<'END_FILE'
+          # How to evaluate a crypto trading bot backtest
 
-          ---
+          ## A high win rate can still lose money
 
-          ## ❓ F.A.Q.
+          Consider ten hypothetical trades. Eight make 5 USDT each and two lose 25 USDT each. The win rate is 80%, yet gross P&L is −10 USDT. With 1 USDT of total costs per trade, the net result is −20 USDT.
 
-          <details>
-          <summary><b>Is Nexora AI free?</b></summary>
+          ## Rebuild the test before comparing strategies
 
-          Yes. Nexora AI is available free of charge during beta.
-          Exchange fees may still apply.
+          1. Record the exchange, contract, date range, time zone and candle interval. Keep delisted markets in the historical universe when appropriate.
+          2. Freeze the rules before the evaluation period. A strategy using a candle close cannot assume it traded earlier inside that candle.
+          3. Include entry and exit fees, funding at actual settlement times and plausible slippage. If both stop and target occur in one candle, flag the ambiguous sequence or use finer data.
+          4. Compare the same unseen period with a simple baseline. Repeat with higher costs and a different market regime.
+          5. Export each fill. Keep deposits and withdrawals separate from trading results.
 
-          </details>
+          ## Calculate maximum drawdown
 
-          <details>
-          <summary><b>Do I need trading experience?</b></summary>
+          For an equity curve of 1,000 → 1,200 → 900 → 1,100 USDT with no external flows, the largest peak-to-trough drop is (1,200 − 900) / 1,200 = **25%**. The account ended above its initial value, yet the path included a substantial drawdown. State whether the curve includes open positions.
 
-          The application includes a built-in guide.
-          Understanding futures trading and leverage is recommended.
+          [Journal template](../tools/trade-journal.csv) · [Guide home](../README.md)
 
-          </details>
+          The CSV contains one synthetic example. Replace it with your own records locally. Never publish private account exports, order identifiers or API credentials.
+          END_FILE
+          cat > docs/leverage.md <<'END_FILE'
+          # Crypto futures leverage explained with 3× and 10× examples
 
-          <details>
-          <summary><b>Can I control my trading budget?</b></summary>
+          Ask which input the bot holds constant. Two common sizing rules produce very different outcomes.
 
-          Yes. You can configure the capital allocated to trading.
+          ## Fixed position size
 
-          </details>
+          A 0.05 BTC position at 64,100 USDT has 3,205 USDT of exposure. Approximate initial margin is exposure divided by leverage, assuming mark equals entry and excluding fee reserves.
 
-          <details>
-          <summary><b>Does Nexora explain its decisions?</b></summary>
-
-          Yes. AI trade notes provide technical and fundamental
-          reasoning behind individual positions.
-
-          </details>
-
-          <details>
-          <summary><b>Does Nexora guarantee profits?</b></summary>
-
-          No. Trading outcomes depend on market conditions
-          and involve the possibility of financial loss.
-
-          </details>
-
-          ---
-
-          ## 📬 Contact
-
-          | Department | Email |
-          |:-----------|:------|
-          | Technical Support | support@nexoratrade.ai |
-          | Partnerships | partners@nexoratrade.ai |
-
-          ---
-
-          <div align="center">
-
-          **NEXORA AI**
-
-          Intelligent automation for crypto futures trading.
-
-          © 2026 Nexora AI
-
-          </div>
-          EOF
-
-      - name: Generate workflow summary
-        run: cat README.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Publish README
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-
-          if git diff --cached --quiet; then
-            echo "README is already up to date."
-            exit 0
-          fi
-
-          git commit -m "Update Nexora AI product overview"
+          | Leverage | Approximate margin | Gross loss if price falls 700 USDT on a long |
+          | --- | ---: | ---: |
+          | 3× | 1,068.33 USDT | 35 USDT |
+          | 10× | 320.50 USDT | 35 USDT |
+
+          The same gross loss consumes a much larger share of the smaller margin. At higher leverage, an isolated position usually has less room before liquidation.
+
+          ## Fixed margin budget
+
+          If a bot uses a full 300 USDT margin budget, 3× gives 900 USDT of nominal exposure and 10× gives 3,000 USDT. A 1% adverse move now costs approximately 9 or 30 USDT respectively, before fees and rounding.
+
+          Check whether your bot's budget field means allocated capital, target notional or estimated loss at the stop. Those three inputs are not interchangeable.
+
+          [Initial margin reference](https://www.bybit.com/en/help-center/article/Initial-Margin-USDT-Contract) · [Stop orders](stop-loss.md) · [Guide home](../README.md)
+          END_FILE
+          cat > docs/position-sizing.md <<'END_FILE'
+          # How to calculate crypto futures position size with fees
+
+          A loss budget is the amount you model losing if a trade reaches its stop. It differs from the margin used to open the position.
+
+          For a linear USDT contract with quantity in base units, estimate the loss on one unit first. Assume the fee rate is the same at entry and exit.
+
+          1. Choose a possible stop fill. For a long, subtract adverse slippage from the trigger. For a short, add it.
+          2. Compute loss per unit as `abs(entry − fill) + (entry + fill) × fee rate`.
+          3. Divide the budget by loss per unit. Round down to the exchange quantity step.
+
+          ## Worked BTCUSDT example
+
+          For a hypothetical 40 USDT budget, 64,100 entry, 63,400 stop and 100 USDT adverse slippage, the modeled exit is 63,300. With 0.05% fees per fill, one BTC would lose 800 + 63.70 = 863.70 USDT.
+
+          The raw quantity is about 0.04631 BTC. A step of 0.001 BTC gives **0.046 BTC**. At the modeled exit, the estimated loss is 39.73 USDT. Rounding up to 0.047 BTC would put it at 40.59 USDT.
+
+          If even one step exceeds the budget, the calculator returns zero. Check minimum quantities, minimum notional, available collateral and maintenance requirements separately. Actual slippage and funding can exceed the estimate.
+
+          [Try the calculator](../README.md#position-size-calculator) · [How leverage changes margin](leverage.md) · [Contract P&L reference](https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract)
+          END_FILE
+          cat > docs/stop-loss.md <<'END_FILE'
+          # Why a stop-loss can miss its price in crypto futures
+
+          A trigger starts an order. A fill is the price at which another trader takes the other side. Those prices can differ.
+
+          ## What happens at the trigger?
+
+          A long position has a stop at 63,400. The trigger fires, but the next available bids only fill the order at an average of 63,300. For 0.05 BTC, the extra 100 USDT move costs 5 USDT before fees.
+
+          A stop-market order prioritizes execution and can slip. A stop-limit order restricts price but can remain unfilled if the market moves through its limit.
+
+          ## Can liquidation occur first?
+
+          Yes. An exchange may use mark price for liquidation while an order watches last traded price. If the mark reaches the liquidation threshold first, the stop may not have triggered. Cross-margin accounts can also be affected by other positions.
+
+          For a review, export the trigger source, order type, trigger time, fill times, average fill and any rejection message. Compare the mark and last price at the same timestamp. A candle chart alone cannot reconstruct order execution.
+
+          [Example exchange liquidation rules](https://www.bybit.com/en/help-center/article/UTA-Trading-Rules-Liquidation-Process) · [Size a position](position-sizing.md) · [Guide home](../README.md)
+          END_FILE
+          cat > tests/position-size.test.cjs <<'END_FILE'
+          // Run from the repository root with node --test tests/position-size.test.cjs
+          const {test} = require('node:test');
+          const assert = require('node:assert/strict');
+          const {readFileSync} = require('node:fs');
+          const {join} = require('node:path');
+          const html = readFileSync(join(__dirname,'../tools/position-size.html'),'utf8');
+          const source = html.split('<script>')[1].split('const form=')[0];
+          const calculate = require('node:vm').runInNewContext(source + '\ncalculate');
+          const example = {budget:40,entry:64100,stop:63400,target:66200,fee:0.05,slip:100,step:0.001,lev:3};
+          test('BTCUSDT example accounts for slippage and both fees',()=>{
+            const r = calculate(example);
+            assert.equal(r.q,0.046);
+            assert.equal(r.fill,63300);
+            assert.equal(r.loss.toFixed(2),'39.73');
+            assert.equal(r.pnl.toFixed(2),'93.60');
+          });
+          test('fixed quantity leaves P&L unchanged across leverage settings',()=>{
+            const a=calculate(example), b=calculate({...example,lev:10});
+            assert.equal(a.pnl,b.pnl);
+            assert.equal(a.loss,b.loss);
+            assert.ok(a.margin>b.margin);
+          });
+          test('short stop slips above its trigger',()=>{
+            const r=calculate({...example,stop:65000,target:61000});
+            assert.equal(r.fill,65100);
+            assert.equal(r.side,'SHORT');
+            assert.equal(r.loss.toFixed(2),'39.39');
+          });
+          test('rejects an impossible order, fee or budget',()=>{
+            for(const values of [{budget:0.01},{target:63000},{fee:-1},{step:0},{stop:64100}])
+              assert.throws(()=>calculate({...example,...values}));
+          });
+          END_FILE
+          cat > tools/position-size.html <<'END_FILE'
+          <!doctype html>
+          <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="description" content="Calculate long or short crypto futures position size using a stop price, USDT loss budget, fee rate, slippage and quantity step. Includes a worked BTCUSDT example."><title>Crypto futures position size calculator</title>
+          <style>
+          *{box-sizing:border-box}body{margin:0;background:#0b0c14;color:#f5f4ff;font:16px/1.5 system-ui,sans-serif}
+          main{width:min(94%,900px);margin:5vh auto}small{color:#b7aaff;letter-spacing:.13em;font-weight:700}
+          h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:15px 0}
+          p,label{color:#bbbdd4}section{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:30px}
+          form,article{background:#161826;padding:22px;border:1px solid #34354c;border-radius:20px}
+          form{display:grid;grid-template-columns:1fr 1fr;gap:15px}label,button{font-size:14px}
+          input,button{width:100%;margin-top:5px;border:1px solid #464969;background:#0f1120;color:white;border-radius:9px;padding:10px;font-size:16px}
+          button{grid-column:1/-1;cursor:pointer;background:#c9baff;color:#171327;font-weight:700}
+          article{background:linear-gradient(155deg,#302652,#151524 70%)}strong{display:block;color:#9be9dc;font-size:36px;overflow-wrap:anywhere}
+          dl{margin-top:24px}dt{font-size:14px;color:#c0bed2}dd{margin:0 0 12px;font-size:20px;overflow-wrap:anywhere}
+          @media(max-width:720px){section{grid-template-columns:1fr}form{padding:14px;gap:10px}}
+          </style>
+          <main><small>LINEAR PERPETUALS &nbsp; / &nbsp; OFFLINE</small>
+          <h1>Crypto futures position size calculator</h1>
+          <p>Choose a loss budget in USDT. A stop below entry models a long. A stop above entry models a short.</p>
+          <section><form id="inputs">
+          <label>Loss budget<input name="budget" type="number" step="any" value="40"></label>
+          <label>Entry price<input name="entry" type="number" step="any" value="64100"></label>
+          <label>Stop trigger<input name="stop" type="number" step="any" value="63400"></label>
+          <label>Target price<input name="target" type="number" step="any" value="66200"></label>
+          <label>Fee per fill (%)<input name="fee" type="number" step="any" value="0.05"></label>
+          <label>Stop slippage (USDT)<input name="slip" type="number" step="any" value="100"></label>
+          <label>Quantity step<input name="step" type="number" step="any" value="0.001"></label>
+          <label>Leverage (×)<input name="lev" type="number" step="any" value="3"></label>
+          <button type="reset">Reset BTC example</button></form>
+          <article aria-live="polite" id="result"></article></section>
+          <p>Quantity is in base units. Stop slippage is the adverse price move per unit. Results include estimated trading fees and assume zero funding. Margin excludes fee reserves. Check collateral, exchange limits and liquidation rules separately. Actual loss can exceed the modeled budget.</p><h2>How position sizing works</h2>
+          <p>Estimate the distance from entry to the stop fill. Add the fees on both transactions. Divide your loss budget by this cost per unit and round down to the quantity step.</p>
+          <p>For example, a long entry at 64,100 with a stop at 63,400 and adverse slippage of 100 gives a fill at 63,300. With 0.05% fees per fill, one BTC costs 800 + 63.70 in modeled losses. A 40 USDT budget allows 0.046 BTC at a 0.001 step. The estimated loss is 39.73 USDT.</p>
+          <h2>What does leverage change?</h2>
+          <p>Leverage changes the approximate initial margin. The same quantity and fill prices produce the same gross P&amp;L. This model ignores funding and does not estimate liquidation, minimum order value or the margin available in your account.</p>
+          <p>Exchange references · <a style="color:#c9baff" href="https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract">Linear P&amp;L</a> · <a style="color:#c9baff" href="https://www.bybit.com/en/help-center/article/Initial-Margin-USDT-Contract">Initial margin</a></p>
+          </main>
+          <script>
+          function calculate({budget,entry,stop,target,fee,slip,step,lev}){
+           if(![budget,entry,stop,target,fee,slip,step,lev].every(Number.isFinite)||Math.min(budget,entry,stop,target,step)<=0||lev<1||slip<0||fee<0||fee>=100)throw Error('Check prices, budget, fee, leverage and quantity step.');
+           const dir=Math.sign(entry-stop), fill=stop-dir*slip;
+           if(fill<=0||dir*(target-entry)<=0)throw Error('Place the stop and target on opposite sides of entry. The stop fill must stay positive.');
+           const rate=fee/100, unit=Math.abs(entry-fill)+(entry+fill)*rate;
+           const steps=Math.floor(budget/(step*unit));
+           if(!Number.isSafeInteger(steps))throw Error('Check the quantity step.');
+           if(!steps)throw Error('Quantity is zero. One step exceeds this budget.');
+           const q=steps*step;
+           return {side:dir===1?'LONG':'SHORT',q,fill,loss:q*unit,pnl:q*(dir*(target-entry)-(entry+target)*rate),margin:q*entry/lev};
+          }
+          const form=document.querySelector('form'), box=document.querySelector('article');
+          function update(){
+           try{
+           const values=Object.fromEntries(Array.from(form.querySelectorAll('input'),i=>[i.name,i.valueAsNumber]));
+           const r=calculate(values),fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:8,minimumFractionDigits:2});
+           box.innerHTML='<small>'+r.side+' / BASE UNITS</small><strong>'+Number(r.q.toPrecision(12))+'</strong><dl>'+
+           [['Modeled stop fill',r.fill],['Estimated loss at stop',r.loss],['Estimated P&L at target',r.pnl],['Approx. initial margin',r.margin]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+fmt(v)+' USDT</dd>').join('')+'</dl>';
+           }catch(e){box.textContent=e.message}
+          }
+          form.oninput=update;form.onreset=()=>setTimeout(update,0);form.onsubmit=e=>e.preventDefault();update();
+          </script></html>
+          END_FILE
+          cat > tools/trade-journal.csv <<'END_FILE'
+          source,symbol,side,quantity,entry,stop_trigger,exit_fill,gross_usdt,fees_usdt,funding_paid_usdt,net_usdt,entry_note
+          hypothetical,BTCUSDT,long,0.05,64100,63400,63300,-40,3.185,0,-43.185,Hourly retest of 64000
+          END_FILE
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for p in [Path('README.md'), *Path('docs').glob('*.md')]:
+              for link in re.findall(r'\]\(([^)]+)\)', p.read_text()):
+                  path = link.split('#')[0]
+                  if path and not path.startswith('https://') and not (p.parent/path).is_file():
+                      raise SystemExit(f'Missing link in {p} -> {path}')
+          print('All relative file links resolve.')
+          PY
+          node --test tests/position-size.test.cjs
+          git add -- README.md docs tools tests
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish crypto futures guide, position size calculator and tests"
           git push origin HEAD:main
