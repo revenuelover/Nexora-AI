@@ -1,0 +1,2 @@
+source,symbol,side,quantity,entry,stop_trigger,exit_fill,gross_usdt,fees_usdt,funding_paid_usdt,net_usdt,entry_note
+hypothetical,BTCUSDT,long,0.05,64100,63400,63300,-40,3.185,0,-43.185,Hourly retest of 64000

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Calculate long or short crypto futures position size using a stop price, USDT loss budget, fee rate, slippage and quantity step. Includes a worked BTCUSDT example."><title>Crypto futures position size calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0c14;color:#f5f4ff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,900px);margin:5vh auto}small{color:#b7aaff;letter-spacing:.13em;font-weight:700}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;line-height:1.1;margin:15px 0}
+p,label{color:#bbbdd4}section{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:30px}
+form,article{background:#161826;padding:22px;border:1px solid #34354c;border-radius:20px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:15px}label,button{font-size:14px}
+input,button{width:100%;margin-top:5px;border:1px solid #464969;background:#0f1120;color:white;border-radius:9px;padding:10px;font-size:16px}
+button{grid-column:1/-1;cursor:pointer;background:#c9baff;color:#171327;font-weight:700}
+article{background:linear-gradient(155deg,#302652,#151524 70%)}strong{display:block;color:#9be9dc;font-size:36px;overflow-wrap:anywhere}
+dl{margin-top:24px}dt{font-size:14px;color:#c0bed2}dd{margin:0 0 12px;font-size:20px;overflow-wrap:anywhere}
+@media(max-width:720px){section{grid-template-columns:1fr}form{padding:14px;gap:10px}}
+</style>
+<main><small>LINEAR PERPETUALS &nbsp; / &nbsp; OFFLINE</small>
+<h1>Crypto futures position size calculator</h1>
+<p>Choose a loss budget in USDT. A stop below entry models a long. A stop above entry models a short.</p>
+<section><form id="inputs">
+<label>Loss budget<input name="budget" type="number" step="any" value="40"></label>
+<label>Entry price<input name="entry" type="number" step="any" value="64100"></label>
+<label>Stop trigger<input name="stop" type="number" step="any" value="63400"></label>
+<label>Target price<input name="target" type="number" step="any" value="66200"></label>
+<label>Fee per fill (%)<input name="fee" type="number" step="any" value="0.05"></label>
+<label>Stop slippage (USDT)<input name="slip" type="number" step="any" value="100"></label>
+<label>Quantity step<input name="step" type="number" step="any" value="0.001"></label>
+<label>Leverage (×)<input name="lev" type="number" step="any" value="3"></label>
+<button type="reset">Reset BTC example</button></form>
+<article aria-live="polite" id="result"></article></section>
+<p>Quantity is in base units. Stop slippage is the adverse price move per unit. Results include estimated trading fees and assume zero funding. Margin excludes fee reserves. Check collateral, exchange limits and liquidation rules separately. Actual loss can exceed the modeled budget.</p><h2>How position sizing works</h2>
+<p>Estimate the distance from entry to the stop fill. Add the fees on both transactions. Divide your loss budget by this cost per unit and round down to the quantity step.</p>
+<p>For example, a long entry at 64,100 with a stop at 63,400 and adverse slippage of 100 gives a fill at 63,300. With 0.05% fees per fill, one BTC costs 800 + 63.70 in modeled losses. A 40 USDT budget allows 0.046 BTC at a 0.001 step. The estimated loss is 39.73 USDT.</p>
+<h2>What does leverage change?</h2>
+<p>Leverage changes the approximate initial margin. The same quantity and fill prices produce the same gross P&amp;L. This model ignores funding and does not estimate liquidation, minimum order value or the margin available in your account.</p>
+<p>Exchange references · <a style="color:#c9baff" href="https://www.bybit.com/en/help-center/article/Profit-Loss-calculations-USDT-Contract">Linear P&amp;L</a> · <a style="color:#c9baff" href="https://www.bybit.com/en/help-center/article/Initial-Margin-USDT-Contract">Initial margin</a></p>
+</main>
+<script>
+function calculate({budget,entry,stop,target,fee,slip,step,lev}){
+ if(![budget,entry,stop,target,fee,slip,step,lev].every(Number.isFinite)||Math.min(budget,entry,stop,target,step)<=0||lev<1||slip<0||fee<0||fee>=100)throw Error('Check prices, budget, fee, leverage and quantity step.');
+ const dir=Math.sign(entry-stop), fill=stop-dir*slip;
+ if(fill<=0||dir*(target-entry)<=0)throw Error('Place the stop and target on opposite sides of entry. The stop fill must stay positive.');
+ const rate=fee/100, unit=Math.abs(entry-fill)+(entry+fill)*rate;
+ const steps=Math.floor(budget/(step*unit));
+ if(!Number.isSafeInteger(steps))throw Error('Check the quantity step.');
+ if(!steps)throw Error('Quantity is zero. One step exceeds this budget.');
+ const q=steps*step;
+ return {side:dir===1?'LONG':'SHORT',q,fill,loss:q*unit,pnl:q*(dir*(target-entry)-(entry+target)*rate),margin:q*entry/lev};
+}
+const form=document.querySelector('form'), box=document.querySelector('article');
+function update(){
+ try{
+ const values=Object.fromEntries(Array.from(form.querySelectorAll('input'),i=>[i.name,i.valueAsNumber]));
+ const r=calculate(values),fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:8,minimumFractionDigits:2});
+ box.innerHTML='<small>'+r.side+' / BASE UNITS</small><strong>'+Number(r.q.toPrecision(12))+'</strong><dl>'+
+ [['Modeled stop fill',r.fill],['Estimated loss at stop',r.loss],['Estimated P&L at target',r.pnl],['Approx. initial margin',r.margin]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+fmt(v)+' USDT</dd>').join('')+'</dl>';
+ }catch(e){box.textContent=e.message}
+}
+form.oninput=update;form.onreset=()=>setTimeout(update,0);form.onsubmit=e=>e.preventDefault();update();
+</script></html>

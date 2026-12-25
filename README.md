@@ -1,172 +1,94 @@
-<div align="center">
+# Crypto Futures Trading Bot Guide
 
-# ⚡ Nexora AI
+**Nexora AI for Windows** · Free during beta · Closed-source application
 
-### Automate your trades. Understand every decision.
+Nexora AI automates crypto futures trading. You set a budget and choose a trading style. The bot selects entries, places stop-loss and take-profit orders and explains the signals behind each trade.
 
-**AI-powered cryptocurrency futures trading for Windows**
+[Product website](https://ai-nexora.top/) · [Terminal overview](https://ai-nexora.top/#screens) · [Position size calculator](#position-size-calculator) · [Backtesting checklist](docs/backtesting.md)
 
-![Platform](https://img.shields.io/badge/PLATFORM-WINDOWS-5865F2?style=for-the-badge)
-![Status](https://img.shields.io/badge/STATUS-BETA-9366FF?style=for-the-badge)
-![Price](https://img.shields.io/badge/ACCESS-FREE-23C483?style=for-the-badge)
+## How an AI trading bot explains a position
 
-**[Explore Nexora AI](https://ai-nexora.top/) · [View Trading Terminal](https://ai-nexora.top/#screens) · [Compare Strategies](https://ai-nexora.top/#styles)**
+**BTCUSDT · Long · 3× · Illustrative example**
 
-</div>
+Why open a long at 64,100 USDT? In this example, Bitcoin closed above 64,000 on the hourly chart and buyers defended the level on a retest. Three days of net inflows into spot Bitcoin ETFs supported the market view. The trade note pairs that reasoning with the planned exit.
 
----
+| Entry | Stop trigger | Target |
+| ---: | ---: | ---: |
+| 64,100 USDT | 63,400 USDT | 66,200 USDT |
 
-## 🧠 Meet your AI trading assistant
+The terminal shows the contract, direction, entry, mark price and unrealized P&L. Review the original note alongside the live position to see whether the entry assumptions still hold.
 
-Watching charts all day is exhausting.
-Making decisions under pressure is even harder.
+## Trading styles and leverage
 
-Nexora AI brings market analysis, automated execution
-and position management into one Windows application.
+| Mode | How entries differ | Exposure |
+| --- | --- | --- |
+| Light | Applies the strictest entry criteria | More selective trades can still lose money |
+| Medium | Considers more setups | Can use more leverage than Light |
+| Max | Takes the most aggressive approach | Uses 10× leverage or higher, increasing liquidation risk |
 
-Choose your budget. Define your trading style.
-Understand the reasoning behind every position.
+A stop order can fill beyond its trigger. Liquidation can occur before the stop executes. [See how trigger prices differ](docs/stop-loss.md).
 
-## ⚡ What makes Nexora different?
+## Setting up the Windows beta
 
-| Feature | What it does |
-|:--------|:-------------|
-| 🤖 Automated Trading | Identifies and executes trading opportunities |
-| 📊 Technical Analysis | Evaluates indicators, price action and market trends |
-| 🌍 Fundamental Analysis | Incorporates relevant market events |
-| 🧠 AI Trade Notes | Explains why each position was opened |
-| 🛡️ Risk Management | Places stop-loss and take-profit orders |
-| 💰 Budget Allocation | Controls capital allocated to trading |
-| 🎯 Emotion Controls | Helps enforce predefined trading rules |
-| 📈 Position Monitor | Tracks open positions and unrealized PnL |
-| 📚 Built-in Education | Learn how to configure the application |
+Use the in-app guide to review exchange compatibility, allocate a budget and configure controls for impulsive decisions. Before enabling automation, check the leverage and exit settings for your selected mode. The [exchange list](https://ai-nexora.top/#exchanges) covers Binance, Bybit, OKX, Bitget, MEXC, KuCoin, Gate.io, Kraken, BingX and Coinbase.
 
----
+## Position size calculator
 
-## 🎯 Three strategies. One trading platform.
+**40 USDT modeled loss budget → 0.046 BTC → 39.73 USDT estimated loss**
 
-Choose a trading style that matches your risk tolerance.
+Use this standalone tool to check a hypothetical long or short position independently of the bot. The tool runs locally and does not place orders.
 
-| Strategy | Trading approach | Risk |
-|:---------|:-----------------|:-----|
-| 🟢 Light | Strict entry criteria | Lower |
-| 🟡 Medium | More frequent opportunities | Moderate |
-| 🔴 Max | Aggressive leverage of 10× or higher | High |
+[Open the calculator file](tools/position-size.html), use **Download raw file** and open the saved HTML in a browser. It works offline. No wallet, account, API key or software installation is required.
 
-Leverage amplifies both profits and losses.
-Stop-loss orders cannot guarantee protection against liquidation.
+Enter the loss budget for one trade, entry, stop, target, fee rate and a possible adverse fill. The calculator rounds quantity down to the selected step. Try changing leverage while keeping every other field fixed.
 
----
+**Prefer to check by hand?** [Work through the formula](docs/position-sizing.md).
 
-## 🔍 Inside an AI trading decision
+### Reproduce the BTCUSDT example
 
-**BTCUSDT — LONG — 3×**
+| Input | Example | Effect |
+| --- | ---: | --- |
+| Entry | 64,100 | USDT per BTC |
+| Stop trigger | 63,400 | The trigger is 700 below entry |
+| Slippage | 100 | Modeled stop fill is 63,300 |
+| Fee per fill | 0.05% | Both fills cost 63.70 per BTC in total |
+| Loss budget | 40 USDT | Divide by 863.70 USDT of loss per BTC |
+| Quantity step | 0.001 BTC | Round down to 0.046 BTC |
 
-Illustrative trade example.
+The modeled loss is **39.7302 USDT**. A single extra step would raise it to **40.5939 USDT**. Changing leverage alone changes the margin estimate while leaving that loss unchanged.
 
-| Parameter | Value |
-|:----------|------:|
-| Entry Price | 64,100 USDT |
-| Stop Loss | 63,400 USDT |
-| Take Profit | 66,200 USDT |
+## What if the bot buys 0.05 BTC instead?
 
-**Technical reasoning**
+This separate scenario rounds the position up to 0.05 BTC, above the calculated size. The same stop fill now exceeds the 40 USDT budget. Each 100 USDT price move changes gross P&L by 5 USDT.
 
-Bitcoin broke through resistance at 64,000 USDT.
-Buyers defended that level during the subsequent retest.
+| Exit scenario | Fill price | Gross P&L | After trading fees |
+|:--|--:|--:|--:|
+| Stop fills below its trigger | 63,300 | −40.00 | −43.19 |
+| Stop fills at its trigger | 63,400 | −35.00 | −38.19 |
+| Target fills | 66,200 | +105.00 | +101.74 |
 
-**Fundamental reasoning**
+All numbers are hypothetical, in USDT. The last column assumes a 0.05% fee on each fill and zero funding. These scenarios illustrate order mechanics, not historical bot performance.
 
-Positive institutional flows supported the bullish
-market scenario in this example.
+## Evaluate an automated trading strategy
 
-Every trade note brings the entry, reasoning and
-planned exit together in one place.
+| Question | Guide |
+| --- | --- |
+| Why can two bots use the same stop and lose different amounts? | [Position sizing and fees](docs/position-sizing.md) |
+| What changes between 3× and 10× leverage? | [Margin and exposure](docs/leverage.md) |
+| Why can liquidation happen before a stop triggers? | [Stop-loss orders and mark price](docs/stop-loss.md) |
+| Can a high win rate still lose money? | [Backtesting and drawdown](docs/backtesting.md) |
+| What should I record for each trade? | [Example trade journal in CSV](tools/trade-journal.csv) |
 
----
+## What to check in an AI trade note
 
-## 🌐 Supported Exchanges
+A useful note records the evidence available **at the time of entry**, what would invalidate the trade and the planned exit. “Momentum looks strong” is impossible to audit. “Price closed above 64,000 on the hourly chart and held the level on a retest” gives you a timeframe and a level to check. Keep the original note when reviewing the outcome.
 
-| Exchange | Exchange |
-|:---------|:---------|
-| Binance | Bybit |
-| OKX | Bitget |
-| MEXC | KuCoin |
-| Gate.io | Kraken |
-| BingX | Coinbase |
+## Verify the calculations
 
----
+Run `node --test tests/position-size.test.cjs` from the repository root with Node.js 22 or later. The [tests](tests/position-size.test.cjs) exercise the same function used in the HTML file, including long and short positions, fees, rounding and invalid inputs.
 
-## 💎 Windows Beta
+## Scope and authorship
 
-- Free access during beta
-- Three configurable trading styles
-- Automated position management
-- Integrated trading education
-- Windows desktop application
+This guide covers linear USDT contracts. Exchange rules vary. Leveraged trading can lead to rapid losses. The examples do not predict returns or calculate a liquidation price.
 
-**[Visit the official Nexora AI website](https://ai-nexora.top/)**
-
----
-
-## ❓ F.A.Q.
-
-<details>
-<summary><b>Is Nexora AI free?</b></summary>
-
-Yes. Nexora AI is available free of charge during beta.
-Exchange fees may still apply.
-
-</details>
-
-<details>
-<summary><b>Do I need trading experience?</b></summary>
-
-The application includes a built-in guide.
-Understanding futures trading and leverage is recommended.
-
-</details>
-
-<details>
-<summary><b>Can I control my trading budget?</b></summary>
-
-Yes. You can configure the capital allocated to trading.
-
-</details>
-
-<details>
-<summary><b>Does Nexora explain its decisions?</b></summary>
-
-Yes. AI trade notes provide technical and fundamental
-reasoning behind individual positions.
-
-</details>
-
-<details>
-<summary><b>Does Nexora guarantee profits?</b></summary>
-
-No. Trading outcomes depend on market conditions
-and involve the possibility of financial loss.
-
-</details>
-
----
-
-## 📬 Contact
-
-| Department | Email |
-|:-----------|:------|
-| Technical Support | support@nexoratrade.ai |
-| Partnerships | partners@nexoratrade.ai |
-
----
-
-<div align="center">
-
-**NEXORA AI**
-
-Intelligent automation for crypto futures trading.
-
-© 2026 Nexora AI
-
-</div>
+Maintained by [@revenuelover](https://github.com/revenuelover), developer of Nexora AI. This repository publishes educational material and an offline calculator. The Windows application and its trading engine are distributed separately.
